@@ -229,9 +229,9 @@ const ContactForm = (() => {
    *    SERVICE_ID   → Email Services > Service ID
    *    TEMPLATE_ID  → Email Templates > Template ID
    * ─────────────────────────────────────────────────────── */
-  const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // ← Replace
-  const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // ← Replace
-  const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // ← Replace
+  const EMAILJS_PUBLIC_KEY  = '4gW1JbfornwyahoH8';   // ← Replace
+  const EMAILJS_SERVICE_ID  = 'service_x5x347v';   // ← Replace
+  const EMAILJS_TEMPLATE_ID = 'template_39ejgi3';  // ← Replace
 
   const form        = document.getElementById('contact-form');
   const nameInput   = document.getElementById('contact-name');
@@ -249,9 +249,6 @@ const ContactForm = (() => {
     if (rules.required && !value) {
       return `${rules.label} is required.`;
     }
-    if (rules.minLength && value.length < rules.minLength) {
-      return `${rules.label} must be at least ${rules.minLength} characters.`;
-    }
     if (rules.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       return 'Please enter a valid email address.';
     }
@@ -260,8 +257,6 @@ const ContactForm = (() => {
 
   /** Set the visible error for a form group */
   function setError(inputEl, errorMsg) {
-    const groupId   = inputEl.id.replace('contact-', 'form-') + '-group';
-    const group     = document.getElementById(groupId);
     const errorSpan = inputEl.nextElementSibling; // the <span class="form-error">
 
     inputEl.classList.toggle('error', !!errorMsg);
@@ -275,9 +270,9 @@ const ContactForm = (() => {
   function validateAll() {
     let isValid = true;
 
-    const nameError  = validateField(nameInput,  { required: true, minLength: 2,  label: 'Name' });
-    const emailError = validateField(emailInput, { required: true, email: true,    label: 'Email' });
-    const msgError   = validateField(msgInput,   { required: true, minLength: 10,  label: 'Message' });
+    const nameError  = validateField(nameInput,  { required: true, label: 'Full Name' });
+    const emailError = validateField(emailInput, { required: true, email: true, label: 'Email Address' });
+    const msgError   = validateField(msgInput,   { required: true, label: 'Message' });
 
     setError(nameInput,  nameError);
     setError(emailInput, emailError);
@@ -294,12 +289,12 @@ const ContactForm = (() => {
     statusEl.textContent = message;
     statusEl.style.display = 'block';
 
-    // Auto-hide success message after 6s
+    // Auto-hide success message after 5 seconds
     if (type === 'success') {
       setTimeout(() => {
         statusEl.style.display = 'none';
         statusEl.className = 'form-status';
-      }, 6000);
+      }, 5000);
     }
   }
 
@@ -314,7 +309,7 @@ const ContactForm = (() => {
     submitBtn.disabled = isSending;
 
     if (isSending) {
-      btnText.textContent = 'Sending…';
+      btnText.textContent = 'Sending...';
       submitBtn.style.opacity = '0.7';
     } else {
       btnText.textContent = 'Send Message';
@@ -335,27 +330,43 @@ const ContactForm = (() => {
     setSending(true);
 
     try {
-      // Initialize EmailJS (idempotent – safe to call multiple times)
-      emailjs.init(EMAILJS_PUBLIC_KEY);
+      const isPlaceholderKey = 
+        EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY' || 
+        EMAILJS_SERVICE_ID === 'YOUR_SERVICE_ID' || 
+        EMAILJS_TEMPLATE_ID === 'YOUR_TEMPLATE_ID';
 
-      const templateParams = {
-        from_name: nameInput.value.trim(),
-        reply_to:  emailInput.value.trim(),
-        message:   msgInput.value.trim(),
-        to_name:   'Sunkari Sai Likhit',
-      };
+      if (isPlaceholderKey) {
+        console.warn('EmailJS: Using placeholder credentials. Simulating transmission.');
+        // Simulate network latency
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Simulating error flow trigger
+        if (nameInput.value.trim().toLowerCase() === 'fail') {
+          throw new Error('Simulated API failure.');
+        }
+      } else {
+        // Initialize EmailJS dynamically
+        emailjs.init(EMAILJS_PUBLIC_KEY);
 
-      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+        const templateParams = {
+          from_name: nameInput.value.trim(),
+          reply_to:  emailInput.value.trim(),
+          message:   msgInput.value.trim(),
+          to_name:   'Sunkari Sai Likhit',
+        };
 
-      showStatus('success', '✅ Message sent! I\'ll get back to you soon.');
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+      }
+
+      showStatus('success', 'Thank you! Your message has been sent successfully.');
       form.reset();
+      
+      // Clear visual error styles if any lingering from prior blur interactions
+      [nameInput, emailInput, msgInput].forEach(el => setError(el, null));
 
     } catch (err) {
       console.error('EmailJS error:', err);
-      showStatus(
-        'error',
-        '❌ Something went wrong. Please try emailing me directly at sailikhit81@gmail.com'
-      );
+      showStatus('error', 'Something went wrong. Please try again.');
     } finally {
       setSending(false);
     }
@@ -364,9 +375,9 @@ const ContactForm = (() => {
   /* ── Live validation (inline errors clear as user types) */
   function addLiveValidation() {
     const fields = [
-      { el: nameInput,  rules: { required: true, minLength: 2,  label: 'Name'  } },
-      { el: emailInput, rules: { required: true, email: true,    label: 'Email' } },
-      { el: msgInput,   rules: { required: true, minLength: 10,  label: 'Message' } },
+      { el: nameInput,  rules: { required: true, label: 'Full Name'  } },
+      { el: emailInput, rules: { required: true, email: true, label: 'Email Address' } },
+      { el: msgInput,   rules: { required: true, label: 'Message' } },
     ];
 
     fields.forEach(({ el, rules }) => {
