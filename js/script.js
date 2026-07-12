@@ -349,10 +349,16 @@ const ContactForm = (() => {
         emailjs.init(EMAILJS_PUBLIC_KEY);
 
         const templateParams = {
-          from_name: nameInput.value.trim(),
-          reply_to:  emailInput.value.trim(),
-          message:   msgInput.value.trim(),
-          to_name:   'Sunkari Sai Likhit',
+          from_name:    nameInput.value.trim(),
+          name:         nameInput.value.trim(),
+          sender_name:  nameInput.value.trim(),
+          full_name:    nameInput.value.trim(),
+          reply_to:     emailInput.value.trim(),
+          email:        emailInput.value.trim(),
+          from_email:   emailInput.value.trim(),
+          sender_email: emailInput.value.trim(),
+          message:      msgInput.value.trim(),
+          to_name:      'Sunkari Sai Likhit',
         };
 
         await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
